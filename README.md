@@ -4,6 +4,8 @@ An offline analysis tool that groups failed sign-ins by account, prioritizes seq
 
 **Python 3.10+ · Sliding windows · CSV · JSON · unittest**
 
+[Download the project ZIP](https://github.com/Nagesh-kamane/Login-Alert-Triage/archive/refs/heads/main.zip) · Extract it and open `index.html` in your browser.
+
 ![Event timeline and alert queue with the selected account history](preview.png)
 
 ## Sample findings
@@ -17,6 +19,29 @@ The [sample log](login_triage/events.csv) contains **18 events across six accoun
 | demo-c | 09:08:00 | Review | Three failures with exactly five minutes between the first and last |
 
 Download the project and open [index.html](index.html) locally. Select **demo-c** and compare its timeline with **demo-a**. The [JSON report](login_triage/alerts.json) contains the evidence behind the queue.
+
+## Compare alert thresholds
+
+In the dashboard, change the window from five to three minutes. The sample now has one alert instead of three. Increase the threshold to four failures and no accounts qualify. Choose **Reset rule** to restore the defaults. Each JSON export includes the chosen rule and the matching evidence.
+
+## Analyze a local CSV
+
+Use a UTF-8 file with unique headers and one result per row. Supply ISO 8601 timestamps with a UTC offset. Valid results are `failure` and `success`. Keep personal identifiers out of shared reports.
+
+```csv
+time,user,result
+2026-01-12T09:00:00Z,example,failure
+2026-01-12T09:01:00Z,example,failure
+2026-01-12T09:02:00Z,example,success
+```
+
+Save this example as `sample.csv` and run the command below. The two failures followed by a success should produce one high-priority case.
+
+```sh
+python login_triage/triage.py sample.csv --failures 2 --minutes 3 --output review.json
+```
+
+Omit `--output` to print JSON. The command refuses to overwrite existing files. Custom logs stay local. The browser dashboard uses the bundled demo records only.
 
 ## How it works
 
@@ -37,7 +62,9 @@ python login_triage/triage.py
 python build.py
 ```
 
-The [analyzer](login_triage/triage.py) reads the bundled CSV and writes the JSON report. The last command rebuilds the offline dashboard. The [seven tests](test_triage.py) cover event ordering, account isolation, resets, escalation, expiry, invalid results and the reference log.
+The [analyzer](login_triage/triage.py) prints the reference report by default. The build command regenerates the dashboard and reference JSON. The [seven baseline tests](test_triage.py) cover event ordering, account isolation, resets, escalation, expiry, invalid results and the reference log.
+
+[Eight more tests](test_rules.py) cover custom windows, time zone offsets, rolling cases and input validation. The browser implementation and CLI have been compared across all 16 combinations offered by the dashboard.
 
 ## Interpretation and limits
 

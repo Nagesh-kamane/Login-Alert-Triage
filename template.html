@@ -613,17 +613,52 @@ svg {
         font-size: 12px
     }
 }
+.rules{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:14px 20px;margin-bottom:18px}
+.rules label{display:flex;gap:9px;align-items:center;font-size:13px}
+.rules select{padding:7px 12px}
+#reset{border:1px solid var(--line);border-radius:7px;font-weight:600;color:var(--teal);padding:8px 12px;font-size:13px}
+.rules span{margin-left:auto}
+@media(max-width:620px){.rules{gap:9px;padding:12px}.rules strong{width:100%}}
 </style></head><body>
 <header><div><div class="brand"><svg width="30" height="34" viewBox="0 0 30 34" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 2 28 7v9Q28 26 15 32Q2 26 2 16V7Z"/><path d="M5 17h6l3-7 3 13 3-6h5"/></svg>Security Labs</div><span class="tag">Synthetic data</span></div></header>
 <main id="app"></main>
 <script>
 const data = /*DATA*/null;
-const {
-  events,
-  summary,
-  minutes,
-  limit
-} = data, accounts = [...new Set(events.map(e => e.user))], alerts = summary.alerts;
+const {events} = data;
+const accounts = [...new Set(events.map(e => e.user))];
+let {minutes,limit} = data;
+let alerts = [];
+const $ = s => document.querySelector(s);
+
+// build.py normalizes the synthetic fixture to UTC and sorts it stably by time.
+function analyze() {
+  const queues = new Map(accounts.map(u=>[u,[]]));
+  const active = new Map();
+  const cases = [];
+  for (const {user,time,result} of events) {
+    const queue = queues.get(user);
+    while (queue.length && Date.parse(time)-Date.parse(queue[0])>minutes*60000) queue.shift();
+    if (queue.length<limit) active.delete(user);
+    if (result === 'success') {
+      if (active.has(user)) {
+        Object.assign(active.get(user), {priority:'high',successful_login:time});
+        active.delete(user);
+      }
+      queue.length=0;
+    } else {
+      queue.push(time);
+      if (queue.length===limit) {
+        const item={user, opened:time, priority:'review', failure_times:[...queue]};
+        active.set(user,item);
+        cases.push(item);
+      } else if (queue.length>limit) active.get(user).failure_times.push(time);
+    }
+  }
+  return cases.sort((a,b)=>Number(a.priority!=='high')-Number(b.priority!=='high'));
+}
+function options(values,selected) {
+  return values.map(v=>'<option '+(v===selected?'selected':'')+'>'+v+'</option>').join('');
+}
 const app = document.querySelector('#app');
 const icons = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
@@ -651,10 +686,13 @@ function download(filename, text) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1500)
 }
-let selected = alerts[0]?.user || accounts[0];
+let selected;
 const clock = t => t.substr(11, 8);
 
 function loginPanel() {
+  alerts = analyze();
+  selected = alerts[0]?.user || accounts[0];
+  const summary = {events:events.length,accounts:accounts.length,alerts,rule:{failures:limit,minutes}};
   const times = events.map(e => Date.parse(e.time)),
     start = Math.min(...times),
     range = Math.max(...times) - start || 60000;
@@ -666,6 +704,11 @@ function loginPanel() {
       ['Alerts', alerts.length, 'bell'],
       ['High priority', alerts.filter(a => a.priority === 'high').length, 'warning']
     ]) +
+    `<section class="rules"><strong>Alert rule</strong>
+    <label>Failed logins <select id="failures">${options([2,3,4,5],limit)}</select></label>
+    <label>Window (minutes) <select id="minutes">${options([2,3,5,10],minutes)}</select></label>
+    <button id="reset">Reset rule</button>
+    <span class="muted" aria-live="polite">${alerts.length} alerts from ${events.length} events</span></section>` +
     '<div class="cols"><section><div class="line"><h2>Event timeline</h2><div class="legend"><span><i class="bad"></i>Failed</span><span><i></i>Success</span></div></div><p class="muted">' + new Date(start).toLocaleDateString('en-GB', {
       day: 'numeric',
       month: 'short',
@@ -673,6 +716,16 @@ function loginPanel() {
       timeZone: 'UTC'
     }) + ' · UTC</p><div class="plot">' + accounts.map(u => '<button class="track" data-user="' + safe(u) + '"><span>' + safe(u) + '</span><div class="rail">' + ticks.map(x => '<b style="left:' + x + '%"></b>').join('') + events.filter(e => e.user === u).map(e => '<i class="' + e.result + '" style="left:' + pos(e.time) + '%" title="' + clock(e.time) + ' · ' + e.result + '"></i>').join('') + '</div></button>').join('') + '<div class="axis">' + ticks.map(x => '<label style="left:' + x + '%">' + clock(new Date(start + x * range / 100).toISOString()).slice(0, 5) + '</label>').join('') + '</div></div></section>' +
     '<section><div class="line"><h2>Alert queue</h2><span class="muted">By priority</span></div><div class="queue">' + alerts.map(a => '<button data-user="' + safe(a.user) + '" class="alert"><div class="line"><b>' + safe(a.user) + '</b>' + chip(a.priority) + '</div><small>' + clock(a.opened) + ' · ' + a.failure_times.length + ' failures' + (a.successful_login ? ' then success' : '') + '</small></button>').join('') + '</div></section></div><section class="lower" id="detail" aria-live="polite"></section><p class="foot">Rule · ' + limit + ' failed logins per account within ' + minutes + ' minutes. A successful login while the rule still applies raises the priority.</p>';
+  for (const id of ['#minutes','#failures']) {
+    $(id).onchange=()=>{
+      minutes=Number($('#minutes').value);
+      limit=Number($('#failures').value);
+      loginPanel();
+      $(id).focus({preventScroll:true});
+    };
+  }
+  $('#reset').onclick=()=>{minutes=data.minutes;limit=data.limit;loginPanel()};
+  if (!alerts.length) $('.queue').textContent='No accounts meet this rule. Try fewer failures or a longer window.';
   document.querySelector('#export').onclick = () => download('alerts.json', JSON.stringify(summary, null, 2));
   document.querySelectorAll('[data-user]').forEach(b => b.onclick = () => showUser(b.dataset.user));
   showUser(selected)
@@ -685,7 +738,7 @@ function showUser(u) {
     b.setAttribute('aria-pressed', b.dataset.user === u)
   });
   const a = alerts.find(a => a.user === u);
-  document.querySelector('#detail').innerHTML = '<div class="line"><h2>Account history · ' + safe(u) + '</h2>' + (a ? chip(a.priority === 'high' ? 'High priority' : 'Review', a.priority) : chip('No alert', 'allow')) + '</div><p class="rule">' + (a ? (a.successful_login ? 'A login succeeded after repeated failures. Check the authentication history before deciding whether to escalate.' : 'Repeated failures met the alert threshold. No successful login followed in this sample.') : 'This account stayed below the alert threshold.') + '</p><div class="flow">' + events.filter(e => e.user === u).map(e => '<div class="event">' + clock(e.time) + chip(e.result === 'failure' ? 'Failed' : 'Success', e.result === 'failure' ? 'deny' : 'allow') + '</div>').join('<span>→</span>') + '</div>'
+  document.querySelector('#detail').innerHTML = '<div class="line"><h2>Account history · ' + safe(u) + '</h2>' + (a ? chip(a.priority === 'high' ? 'High priority' : 'Review', a.priority) : chip('No alert', 'allow')) + '</div><p class="rule">' + (a ? (a.successful_login ? 'A login succeeded after repeated failures. Check the authentication history before deciding whether to escalate.' : 'Repeated failures met the alert threshold. No success occurred while the case qualified for escalation.') : 'This account stayed below the alert threshold.') + '</p><div class="flow">' + events.filter(e => e.user === u).map(e => '<div class="event">' + clock(e.time) + chip(e.result === 'failure' ? 'Failed' : 'Success', e.result === 'failure' ? 'deny' : 'allow') + '</div>').join('<span>→</span>') + '</div>'
 }
 loginPanel();
 </script></body></html>

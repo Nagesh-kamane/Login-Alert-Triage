@@ -1,29 +1,22 @@
-"""Regenerate the offline dashboard from the project files."""
+"""Embed the synthetic fixture and regenerate the reference evidence."""
 
 import json
 from pathlib import Path
+from login_triage.triage import analyze, parse, read_events, LIMIT, WINDOW
 
-
-def read(name):
-    return Path(name).read_text(encoding="utf8")
-
-
-def encode(obj):
-    return json.dumps(obj).replace("<", r"\u003c")
-
-
-html = read("template.html")
-import csv
-from login_triage.triage import analyze, LIMIT, WINDOW
-
-with open("login_triage/events.csv", newline="", encoding="utf8") as f:
-    events = list(csv.DictReader(f))
-events.sort(key=lambda e: e["time"])
-data = dict(
-    events=events,
-    summary=analyze(events),
-    limit=LIMIT,
-    minutes=WINDOW.total_seconds() / 60,
+rows = list(read_events(Path("login_triage/events.csv")))
+summary = analyze(rows)
+events = [
+    dict(time=t.isoformat(), user=u, result=r)
+    for t, u, r in sorted(map(parse, rows), key=lambda row: row[0])
+]
+if not events:
+    raise ValueError("Dashboard needs at least one event")
+data = dict(events=events, limit=LIMIT, minutes=int(WINDOW.total_seconds() / 60))
+summary["rule"] = dict(failures=data["limit"], minutes=data["minutes"])
+Path("login_triage/alerts.json").write_text(
+    json.dumps(summary, indent=2) + "\n", encoding="utf8"
 )
-html = html.replace("/*DATA*/null", encode(data))
+html = Path("template.html").read_text(encoding="utf8")
+html = html.replace("/*DATA*/null", json.dumps(data).replace("<", r"\u003c"))
 Path("index.html").write_text(html, encoding="utf8")
