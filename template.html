@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Login Alert Triage</title>
+<style>
+* {
+    box-sizing: border-box
+}
+
+body {
+    font: 14px Arial, sans-serif;
+    color: #152538;
+    background: #f4f6f9;
+    margin: 0;
+    --mute: #586b7f;
+    --line: #dee5ec;
+    --teal: #05766c
+}
+
+button,
+select {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: none
+}
+
+button:focus-visible,
+select:focus-visible {
+    outline: 3px solid #309bc2;
+    outline-offset: -3px
+}
+
+header {
+    background: #101e30;
+    color: white
+}
+
+header>div,
+main {
+    width: min(1160px, 92%);
+    margin: auto
+}
+
+header>div,
+nav,
+.flex,
+.brand,
+.tag,
+.export,
+.title,
+.legend,
+.line,
+.label,
+.chip,
+.avatar {
+    display: flex;
+    align-items: center
+}
+
+header>div {
+    gap: 55px;
+    height: 70px
+}
+
+.brand {
+    gap: 10px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -.7px
+}
+
+.brand svg {
+    color: #60e6d1
+}
+
+nav {
+    height: 100%;
+    gap: 24px
+}
+
+nav button {
+    height: 100%;
+    color: #b5c2d1;
+    border-bottom: 3px solid transparent;
+    padding: 4px 5px 0;
+    font-weight: 600
+}
+
+nav button[aria-pressed=true] {
+    color: white;
+    border-color: #5ce1c8
+}
+
+nav button:hover {
+    color: white
+}
+
+.tag {
+    margin-left: auto;
+    color: #c4d4e6;
+    font-size: 12px;
+    gap: 8px
+}
+
+.tag:before,
+.legend i {
+    content: '';
+    display: inline-block;
+    background: #51dcca;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%
+}
+
+main {
+    padding: 32px 0 44px
+}
+
+.title,
+.line {
+    justify-content: space-between;
+    gap: 12px
+}
+
+.title {
+    margin-bottom: 24px
+}
+
+h1,
+h2,
+p {
+    margin: 0
+}
+
+h1 {
+    font-size: 31px;
+    letter-spacing: -1.1px
+}
+
+p {
+    color: var(--mute);
+    line-height: 1.55;
+    margin-top: 6px
+}
+
+h2 {
+    font-size: 17px;
+    letter-spacing: -.35px
+}
+
+.export,
+select {
+    border: 1px solid #cdd7e1;
+    background: white;
+    font-weight: 600;
+    border-radius: 8px;
+    padding: 10px 14px;
+    gap: 8px;
+    font-size: 13px;
+    white-space: nowrap
+}
+
+.export:hover,
+select:hover {
+    background: #e9f4f3
+}
+
+.stats,
+.cols {
+    display: grid;
+    gap: 18px
+}
+
+.stats {
+    grid-template-columns: repeat(4, 1fr);
+    margin-bottom: 18px
+}
+
+.stat,
+section {
+    border-radius: 13px;
+    background: white;
+    border: 1px solid var(--line);
+    box-shadow: 0 2px 3px #18253603;
+    min-width: 0
+}
+
+.stat {
+    padding: 18px 21px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center
+}
+
+.stat strong {
+    display: block;
+    font-size: 30px;
+    letter-spacing: -1px;
+    margin-top: 5px
+}
+
+.stat span {
+    font-size: 13px;
+    color: var(--mute);
+    font-weight: 500
+}
+
+.avatar {
+    height: 39px;
+    width: 39px;
+    justify-content: center;
+    border-radius: 11px;
+    background: #e5f6f4;
+    color: #007d71
+}
+
+.stat:nth-child(2) .avatar {
+    background: #eaf1ff;
+    color: #446cc9
+}
+
+.stat:nth-child(3) .avatar {
+    background: #fff4df;
+    color: #b26c02
+}
+
+.stat:nth-child(4) .avatar {
+    background: #ffeded;
+    color: #c43f47
+}
+
+.cols {
+    grid-template-columns: 1.8fr 1fr
+}
+
+section {
+    padding: 22px
+}
+
+.legend {
+    gap: 13px;
+    font-size: 12px;
+    color: var(--mute)
+}
+
+.legend i {
+    margin-right: 5px;
+    width: 9px;
+    height: 9px;
+    background: #009986
+}
+
+.legend .bad {
+    background: #ea6b52
+}
+
+.plot {
+    margin: 22px 12px 0 0;
+    position: relative
+}
+
+.track {
+    height: 34px;
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 0;
+    font: 12px monospace;
+    border-radius: 5px;
+    color: #475e73
+}
+
+.track:hover,
+.track.sel {
+    background: #eff8f7;
+    color: #006f64
+}
+
+.track span {
+    width: 78px;
+    text-align: left;
+    padding-left: 5px
+}
+
+.rail {
+    flex: 1;
+    position: relative;
+    height: 100%;
+    margin-right: 6px;
+    background: linear-gradient(transparent 49%, #dce4eb 49%, #dce4eb 52%, transparent 52%)
+}
+
+.rail b,
+.rail i,
+.axis label {
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%)
+}
+
+.rail b {
+    height: 100%;
+    width: 1px;
+    border-left: 1px dashed #d3dfe7
+}
+
+.rail i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #009986;
+    border: 1.5px solid white
+}
+
+.rail i.failure {
+    background: #ea6b52
+}
+
+.axis {
+    margin: 4px 6px 0 78px;
+    position: relative;
+    height: 24px;
+    color: #627589;
+    font: 11px monospace
+}
+
+.axis label:first-child {
+    transform: translate(-30%, -50%)
+}
+
+.muted {
+    color: var(--mute);
+    font-size: 12px
+}
+
+.queue {
+    display: grid;
+    gap: 9px;
+    margin-top: 18px
+}
+
+.alert {
+    padding: 13px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    text-align: left;
+    width: 100%
+}
+
+.alert.sel,
+.alert:hover {
+    background: #effaf8;
+    border-color: #309b8b
+}
+
+.alert b {
+    font-family: monospace;
+    font-size: 14px
+}
+
+.chip {
+    display: inline-flex;
+    gap: 5px;
+    font-weight: 600;
+    border-radius: 6px;
+    color: #905300;
+    background: #fff0d5;
+    padding: 4px 8px;
+    font-size: 11px
+}
+
+.high,
+.deny {
+    color: #ae3944;
+    background: #feecee
+}
+
+.allow {
+    color: #007365;
+    background: #dff6ee
+}
+
+.alert small {
+    display: block;
+    color: var(--mute);
+    margin-top: 6px;
+    font-size: 12px
+}
+
+.lower {
+    margin-top: 18px
+}
+
+.flow {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 17px
+}
+
+.event {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    background: #f5f7fa;
+    padding: 10px 12px;
+    border-radius: 7px;
+    font: 12px monospace
+}
+
+.flow>span {
+    color: #889bad
+}
+
+.scroll {
+    overflow-x: auto
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+    text-align: left;
+    font-size: 13px
+}
+
+th {
+    font-weight: 600;
+    color: #4e6276;
+    background: #f4f7fa
+}
+
+td,
+th {
+    padding: 12px 16px;
+    border-bottom: 1px solid #e9edf2;
+    white-space: nowrap
+}
+
+td:first-child {
+    font-weight: 600
+}
+
+td .chip {
+    min-width: 54px;
+    justify-content: center
+}
+
+td small {
+    margin-left: 6px;
+    color: #6f8091
+}
+
+.label {
+    gap: 8px;
+    font-size: 12px
+}
+
+.foot {
+    margin: 18px 0 0;
+    font-size: 12px;
+    color: var(--mute)
+}
+
+.rule {
+    font-size: 13px
+}
+
+.upper {
+    text-transform: capitalize
+}
+
+svg {
+    flex-shrink: 0
+}
+
+@media(max-width:900px) {
+    .cols {
+        grid-template-columns: 1fr
+    }
+
+    .stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px
+    }
+
+    .alert {
+        padding: 10px
+    }
+
+    .queue {
+        margin-top: 14px
+    }
+
+    .title {
+        align-items: start
+    }
+
+    header>div {
+        gap: 22px
+    }
+}
+
+@media(max-width:620px) {
+    header>div {
+        height: auto;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 15px
+    }
+
+    nav {
+        order: 3;
+        width: 100%;
+        height: 45px
+    }
+
+    main {
+        padding-top: 22px
+    }
+
+    h1 {
+        font-size: 25px
+    }
+
+    h2 {
+        font-size: 16px
+    }
+
+    .stat {
+        padding: 13px
+    }
+
+    .stat strong {
+        font-size: 25px
+    }
+
+    .avatar {
+        width: 30px;
+        height: 30px
+    }
+
+    .avatar svg {
+        width: 18px
+    }
+
+    section {
+        padding: 15px
+    }
+
+    .title {
+        flex-wrap: wrap;
+        margin-bottom: 16px
+    }
+
+    .title p {
+        font-size: 13px
+    }
+
+    .track span {
+        width: 60px
+    }
+
+    .axis {
+        margin-left: 60px;
+        font-size: 10px
+    }
+
+    .track {
+        font-size: 11px
+    }
+
+    .rail i {
+        width: 9px;
+        height: 9px
+    }
+
+    .legend {
+        gap: 7px;
+        font-size: 11px
+    }
+
+    .line {
+        flex-wrap: wrap
+    }
+
+    .export {
+        font-size: 12px;
+        padding: 8px 10px
+    }
+
+    .flow {
+        gap: 6px
+    }
+
+    .event {
+        padding: 7px
+    }
+
+    .flow>span {
+        display: none
+    }
+
+    td,
+    th {
+        padding: 10px
+    }
+
+    .stat span {
+        font-size: 12px
+    }
+}
+</style></head><body>
+<header><div><div class="brand"><svg width="30" height="34" viewBox="0 0 30 34" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 2 28 7v9Q28 26 15 32Q2 26 2 16V7Z"/><path d="M5 17h6l3-7 3 13 3-6h5"/></svg>Security Labs</div><span class="tag">Synthetic data</span></div></header>
+<main id="app"></main>
+<script>
+const data = /*DATA*/null;
+const {
+  events,
+  summary,
+  minutes,
+  limit
+} = data, accounts = [...new Set(events.map(e => e.user))], alerts = summary.alerts;
+const app = document.querySelector('#app');
+const icons = {
+  download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+  pulse: 'M2 12h5l4-9 3 18 4-9h4',
+  people: 'M16 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M9 3a4 4 0 1 0 .01 8A4 4 0 0 0 9 3M16 3a4 4 0 0 1 0 8m2 3q4 1 4 6',
+  bell: 'M4 17h16l-2-4V9a6 6 0 1 0-12 0v4zM10 20q2 3 4 0',
+  warning: 'M12 3 1 21h22ZM12 10v4m0 3v.2',
+  check: 'M4 12l5 5L20 6',
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3'
+};
+const icon = (k, w = 21) => '<svg width="' + w + '" height="' + w + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="' + icons[k] + '"/></svg>';
+const safe = x => String(x).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+const chip = (value, klass = value) => '<span class="chip upper ' + klass + '">' + value + '</span>';
+
+function topbar(name, caption, type, stats) {
+  return '<div class="title"><div><h1>' + name + '</h1><p>' + caption + '</p></div><button class="export" id="export">' + icon('download', 16) + 'Export ' + type + '</button></div><div class="stats">' + stats.map(([label, n, k]) => '<div class="stat"><div><span>' + label + '</span><strong>' + n + '</strong></div><div class="avatar">' + icon(k) + '</div></div>').join('') + '</div>'
+}
+
+function download(filename, text) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], {
+    type: 'text/plain'
+  }));
+  link.download = filename;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 1500)
+}
+let selected = alerts[0]?.user || accounts[0];
+const clock = t => t.substr(11, 8);
+
+function loginPanel() {
+  const times = events.map(e => Date.parse(e.time)),
+    start = Math.min(...times),
+    range = Math.max(...times) - start || 60000;
+  const pos = t => 100 * (Date.parse(t) - start) / range;
+  const ticks = [0, 25, 50, 75, 100];
+  app.innerHTML = topbar('Login activity', 'Inspect sign-in patterns and review alerts from the sample log.', 'JSON', [
+      ['Login events', events.length, 'pulse'],
+      ['Accounts', accounts.length, 'people'],
+      ['Alerts', alerts.length, 'bell'],
+      ['High priority', alerts.filter(a => a.priority === 'high').length, 'warning']
+    ]) +
+    '<div class="cols"><section><div class="line"><h2>Event timeline</h2><div class="legend"><span><i class="bad"></i>Failed</span><span><i></i>Success</span></div></div><p class="muted">' + new Date(start).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC'
+    }) + ' · UTC</p><div class="plot">' + accounts.map(u => '<button class="track" data-user="' + safe(u) + '"><span>' + safe(u) + '</span><div class="rail">' + ticks.map(x => '<b style="left:' + x + '%"></b>').join('') + events.filter(e => e.user === u).map(e => '<i class="' + e.result + '" style="left:' + pos(e.time) + '%" title="' + clock(e.time) + ' · ' + e.result + '"></i>').join('') + '</div></button>').join('') + '<div class="axis">' + ticks.map(x => '<label style="left:' + x + '%">' + clock(new Date(start + x * range / 100).toISOString()).slice(0, 5) + '</label>').join('') + '</div></div></section>' +
+    '<section><div class="line"><h2>Alert queue</h2><span class="muted">By priority</span></div><div class="queue">' + alerts.map(a => '<button data-user="' + safe(a.user) + '" class="alert"><div class="line"><b>' + safe(a.user) + '</b>' + chip(a.priority) + '</div><small>' + clock(a.opened) + ' · ' + a.failure_times.length + ' failures' + (a.successful_login ? ' then success' : '') + '</small></button>').join('') + '</div></section></div><section class="lower" id="detail" aria-live="polite"></section><p class="foot">Rule · ' + limit + ' failed logins per account within ' + minutes + ' minutes. A successful login while the rule still applies raises the priority.</p>';
+  document.querySelector('#export').onclick = () => download('alerts.json', JSON.stringify(summary, null, 2));
+  document.querySelectorAll('[data-user]').forEach(b => b.onclick = () => showUser(b.dataset.user));
+  showUser(selected)
+}
+
+function showUser(u) {
+  selected = u;
+  document.querySelectorAll('[data-user]').forEach(b => {
+    b.classList.toggle('sel', b.dataset.user === u);
+    b.setAttribute('aria-pressed', b.dataset.user === u)
+  });
+  const a = alerts.find(a => a.user === u);
+  document.querySelector('#detail').innerHTML = '<div class="line"><h2>Account history · ' + safe(u) + '</h2>' + (a ? chip(a.priority === 'high' ? 'High priority' : 'Review', a.priority) : chip('No alert', 'allow')) + '</div><p class="rule">' + (a ? (a.successful_login ? 'A login succeeded after repeated failures. Check the authentication history before deciding whether to escalate.' : 'Repeated failures met the alert threshold. No successful login followed in this sample.') : 'This account stayed below the alert threshold.') + '</p><div class="flow">' + events.filter(e => e.user === u).map(e => '<div class="event">' + clock(e.time) + chip(e.result === 'failure' ? 'Failed' : 'Success', e.result === 'failure' ? 'deny' : 'allow') + '</div>').join('<span>→</span>') + '</div>'
+}
+loginPanel();
+</script></body></html>
