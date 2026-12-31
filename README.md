@@ -70,6 +70,18 @@ The [analyzer](login_triage/triage.py) prints the reference report by default. T
 
 A successful sign-in after repeated failures can be legitimate. An analyst would review additional evidence such as MFA outcomes and device history before escalating. This AI-assisted practice project takes no account actions. Its synthetic events have no confirmed incident labels, so the sample cannot establish detection accuracy.
 
+## Optional browser checks
+
+The browser exports a report for each of the 16 threshold combinations and compares it with the Python analyzer. The check also verifies reset and account selection.
+
+Run these commands in a virtual environment with Python 3.10+ from the repository root. Playwright is only required for this browser test.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python check_ui.py
+```
+
 ## License
 
 Released under the [MIT License](LICENSE).
