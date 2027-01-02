@@ -224,6 +224,9 @@ pre {font:500 12px var(--mono); overflow:auto; padding:12px; background:#e9f1fc;
   .rail b {width:10px; height:10px; border-width:1px}
   .record {grid-template-columns:1fr 1fr 73px; padding-inline:0; font-size:12px}
   .record svg {display:none}
+  .flow {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; max-height:250px}
+  .event {padding:9px; overflow-wrap:anywhere}
+  .event span {line-height:1.4}
   #search {width:100%}
   .alert {padding:12px}
   textarea,input[type=search] {font-size:16px}

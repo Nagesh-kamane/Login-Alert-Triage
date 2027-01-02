@@ -33,3 +33,8 @@ jobs:
                   print("END",width)
               browser.close()
           PY
+      - name: Check offline interactions in Chrome
+        run: |
+          mkdir -p "$RUNNER_TEMP/browsers"
+          ln -s "$(which google-chrome)" "$RUNNER_TEMP/browsers/chromium"
+          PATH="$RUNNER_TEMP/browsers:$PATH" python check_ui.py

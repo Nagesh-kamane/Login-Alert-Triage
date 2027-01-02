@@ -96,9 +96,31 @@ function drawTracks() {
   };
   $('#axis').innerHTML=ticks.map((v,i)=>`<span class="tick${i%2?' minor':''}">${format(start+(end-start)*v)}</span>`).join('');
   const names=[...accounts.keys()];
-  all('.track').forEach((el,i)=>el.onclick=()=>select(names[i],entries.find(e=>e.alert.user===names[i])));
+  all('.track').forEach((el,i)=>el.onclick=event=>{
+    const id=event.target.dataset.event;
+    const match=id===undefined?entries.find(e=>e.alert.user===names[i]):entries.find(e=>e.indices.includes(Number(id)));
+    select(names[i],match);
+  });
+  spaceMarkers();
 }
 
+// Stagger close events vertically without changing their time coordinate.
+function spaceMarkers() {
+  const width=$('.rail')?.clientWidth;
+  if (!width) return;
+  const size=matchMedia('(max-width:640px)').matches?12:15;
+  all('.rail').forEach(rail=>{
+    const dots=[...rail.children];
+    let previous=-Infinity, lane=0;
+    for (const dot of dots) {
+      const x=position(events[Number(dot.dataset.event)].time)*width;
+      lane=x-previous<size?(lane+1)%3:0;
+      dot.style.marginTop=[0,-12,12][lane]+'px';
+      previous=x;
+    }
+  });
+}
+window.addEventListener('resize',spaceMarkers);
 function drawQueue() {
   const filter=$('#filter').value;
   const reviewed=e=>!!reviews.get(e.key)?.done;
@@ -134,7 +156,9 @@ function detail() {
   const a=selected?.alert;
   const saved=reviews.get(selected?.key);
   const evidence=selected?.indices||accounts.get(user);
-  const description=!a?'This account did not trigger an alert. Showing all its events.':
+  const description=!a?(entries.some(e=>e.alert.user===user)
+    ? 'Showing all events for this account. Select an alert to inspect its evidence.'
+    : 'This account did not trigger an alert. Showing all its events.'):
     a.successful_login?'A sign-in succeeded while the failure threshold was still met. Check device and MFA history.':
     'Repeated failures reached the threshold. No success occurred while this alert qualified for escalation.';
   $('#detail').innerHTML=`<div class="evidence">
@@ -173,6 +197,7 @@ function switchTab(showLog,exact) {
   $('#dashboard').hidden=showLog;
   $(showLog?'#overview':'#log').removeAttribute('aria-current');
   $(showLog?'#log':'#overview').setAttribute('aria-current','page');
+  if (!showLog) spaceMarkers();
   if (showLog) {
     exactAccount=exact;
     page=0;
