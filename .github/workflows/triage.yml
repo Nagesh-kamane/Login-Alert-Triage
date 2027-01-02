@@ -1,0 +1,35 @@
+name: Inspect dashboard screenshots
+on:
+  push:
+    branches:
+      - triage-dashboard
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - run: pip install -r requirements-ui.txt
+      - run: python -m unittest -v && python build.py && git diff --exit-code -- index.html login_triage/alerts.json
+      - name: Render offline triage at two sizes
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from playwright.sync_api import sync_playwright
+          import base64, textwrap
+          with sync_playwright() as pw:
+              browser = pw.chromium.launch(channel='chrome')
+              for width, height in [(1380, 900), (390, 844)]:
+                  page = browser.new_page(viewport=dict(width=width, height=height))
+                  page.goto(Path("index.html").resolve().as_uri())
+                  page.wait_for_selector("#note")
+                  page.evaluate("document.fonts.ready")
+                  print("BEGIN",width)
+                  print("\n".join(textwrap.wrap(base64.b64encode(page.screenshot(full_page=True)).decode(), 2000)))
+                  print("END",width)
+              browser.close()
+          PY

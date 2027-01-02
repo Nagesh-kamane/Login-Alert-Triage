@@ -1,665 +1,443 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Login Alert Triage</title>
-<style>
-* {
-    box-sizing: border-box
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self' file:; base-uri 'none'; form-action 'none'">
+  <title>Login alert triage · Signal</title>
+  <style>
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("fonts/plusjakartasans.ttf");
+  font-weight: 600 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("fonts/inter.woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("fonts/spacegrotesk.ttf");
+  font-weight: 500 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("fonts/ibmplexmono.ttf");
+  font-weight: 500;
+  font-display: swap;
 }
 
+:root {
+  --ink:#182b49; --muted:#526880; --blue:#225dc6; --line:1px solid #879eb739;
+  --heading:"Plus Jakarta Sans",Inter,sans-serif;
+  --mono:"IBM Plex Mono",monospace;
+  font:14px/1.5 Inter,system-ui,sans-serif;
+  color:var(--ink);
+  background:#eef5fb;
+}
+* {box-sizing:border-box; min-width:0}
+[hidden]{display:none!important}
 body {
-    font: 14px Arial, sans-serif;
-    color: #152538;
-    background: #f4f6f9;
-    margin: 0;
-    --mute: #586b7f;
-    --line: #dee5ec;
-    --teal: #05766c
-}
-
-button,
-select {
-    font: inherit;
-    color: inherit;
-    cursor: pointer;
-    background: none;
-    border: none
-}
-
-button:focus-visible,
-select:focus-visible {
-    outline: 3px solid #309bc2;
-    outline-offset: -3px
-}
-
-header {
-    background: #101e30;
-    color: white
-}
-
-header>div,
-main {
-    width: min(1160px, 92%);
-    margin: auto
-}
-
-header>div,
-nav,
-.flex,
-.brand,
-.tag,
-.export,
-.title,
-.legend,
-.line,
-.label,
-.chip,
-.avatar {
-    display: flex;
-    align-items: center
-}
-
-header>div {
-    gap: 55px;
-    height: 70px
-}
-
-.brand {
-    gap: 10px;
-    font-size: 19px;
-    font-weight: 700;
-    letter-spacing: -.7px
-}
-
-.brand svg {
-    color: #60e6d1
-}
-
-nav {
-    height: 100%;
-    gap: 24px
-}
-
-nav button {
-    height: 100%;
-    color: #b5c2d1;
-    border-bottom: 3px solid transparent;
-    padding: 4px 5px 0;
-    font-weight: 600
-}
-
-nav button[aria-pressed=true] {
-    color: white;
-    border-color: #5ce1c8
-}
-
-nav button:hover {
-    color: white
-}
-
-.tag {
-    margin-left: auto;
-    color: #c4d4e6;
-    font-size: 12px;
-    gap: 8px
-}
-
-.tag:before,
-.legend i {
-    content: '';
-    display: inline-block;
-    background: #51dcca;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%
-}
-
-main {
-    padding: 32px 0 44px
-}
-
-.title,
-.line {
-    justify-content: space-between;
-    gap: 12px
-}
-
-.title {
-    margin-bottom: 24px
-}
-
-h1,
-h2,
-p {
-    margin: 0
-}
-
-h1 {
-    font-size: 31px;
-    letter-spacing: -1.1px
-}
-
-p {
-    color: var(--mute);
-    line-height: 1.55;
-    margin-top: 6px
-}
-
-h2 {
-    font-size: 17px;
-    letter-spacing: -.35px
-}
-
-.export,
-select {
-    border: 1px solid #cdd7e1;
-    background: white;
-    font-weight: 600;
-    border-radius: 8px;
-    padding: 10px 14px;
-    gap: 8px;
-    font-size: 13px;
-    white-space: nowrap
-}
-
-.export:hover,
-select:hover {
-    background: #e9f4f3
-}
-
-.stats,
-.cols {
-    display: grid;
-    gap: 18px
-}
-
-.stats {
-    grid-template-columns: repeat(4, 1fr);
-    margin-bottom: 18px
-}
-
-.stat,
-section {
-    border-radius: 13px;
-    background: white;
-    border: 1px solid var(--line);
-    box-shadow: 0 2px 3px #18253603;
-    min-width: 0
-}
-
-.stat {
-    padding: 18px 21px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center
-}
-
-.stat strong {
-    display: block;
-    font-size: 30px;
-    letter-spacing: -1px;
-    margin-top: 5px
-}
-
-.stat span {
-    font-size: 13px;
-    color: var(--mute);
-    font-weight: 500
-}
-
-.avatar {
-    height: 39px;
-    width: 39px;
-    justify-content: center;
-    border-radius: 11px;
-    background: #e5f6f4;
-    color: #007d71
-}
-
-.stat:nth-child(2) .avatar {
-    background: #eaf1ff;
-    color: #446cc9
-}
-
-.stat:nth-child(3) .avatar {
-    background: #fff4df;
-    color: #b26c02
-}
-
-.stat:nth-child(4) .avatar {
-    background: #ffeded;
-    color: #c43f47
-}
-
-.cols {
-    grid-template-columns: 1.8fr 1fr
-}
-
-section {
-    padding: 22px
-}
-
-.legend {
-    gap: 13px;
-    font-size: 12px;
-    color: var(--mute)
-}
-
-.legend i {
-    margin-right: 5px;
-    width: 9px;
-    height: 9px;
-    background: #009986
-}
-
-.legend .bad {
-    background: #ea6b52
-}
-
-.plot {
-    margin: 22px 12px 0 0;
-    position: relative
-}
-
-.track {
-    height: 34px;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    padding: 0;
-    font: 12px monospace;
-    border-radius: 5px;
-    color: #475e73
-}
-
-.track:hover,
-.track.sel {
-    background: #eff8f7;
-    color: #006f64
-}
-
-.track span {
-    width: 78px;
-    text-align: left;
-    padding-left: 5px
-}
-
-.rail {
-    flex: 1;
-    position: relative;
-    height: 100%;
-    margin-right: 6px;
-    background: linear-gradient(transparent 49%, #dce4eb 49%, #dce4eb 52%, transparent 52%)
-}
-
-.rail b,
-.rail i,
-.axis label {
-    position: absolute;
-    top: 50%;
-    transform: translate(-50%, -50%)
-}
-
-.rail b {
-    height: 100%;
-    width: 1px;
-    border-left: 1px dashed #d3dfe7
-}
-
-.rail i {
-    width: 12px;
-    height: 12px;
-    border-radius: 50%;
-    background: #009986;
-    border: 1.5px solid white
-}
-
-.rail i.failure {
-    background: #ea6b52
-}
-
-.axis {
-    margin: 4px 6px 0 78px;
-    position: relative;
-    height: 24px;
-    color: #627589;
-    font: 11px monospace
-}
-
-.axis label:first-child {
-    transform: translate(-30%, -50%)
-}
-
-.muted {
-    color: var(--mute);
-    font-size: 12px
-}
-
-.queue {
-    display: grid;
-    gap: 9px;
-    margin-top: 18px
-}
-
-.alert {
-    padding: 13px;
-    border: 1px solid var(--line);
-    border-radius: 9px;
-    text-align: left;
-    width: 100%
-}
-
-.alert.sel,
-.alert:hover {
-    background: #effaf8;
-    border-color: #309b8b
-}
-
-.alert b {
-    font-family: monospace;
-    font-size: 14px
-}
-
-.chip {
-    display: inline-flex;
-    gap: 5px;
-    font-weight: 600;
-    border-radius: 6px;
-    color: #905300;
-    background: #fff0d5;
-    padding: 4px 8px;
-    font-size: 11px
-}
-
-.high,
-.deny {
-    color: #ae3944;
-    background: #feecee
-}
-
-.allow {
-    color: #007365;
-    background: #dff6ee
-}
-
-.alert small {
-    display: block;
-    color: var(--mute);
-    margin-top: 6px;
-    font-size: 12px
-}
-
-.lower {
-    margin-top: 18px
-}
-
-.flow {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 10px;
-    margin-top: 17px
-}
-
-.event {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    background: #f5f7fa;
-    padding: 10px 12px;
-    border-radius: 7px;
-    font: 12px monospace
-}
-
-.flow>span {
-    color: #889bad
-}
-
-.scroll {
-    overflow-x: auto
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-top: 20px;
-    text-align: left;
-    font-size: 13px
-}
-
-th {
-    font-weight: 600;
-    color: #4e6276;
-    background: #f4f7fa
-}
-
-td,
-th {
-    padding: 12px 16px;
-    border-bottom: 1px solid #e9edf2;
-    white-space: nowrap
-}
-
-td:first-child {
-    font-weight: 600
-}
-
-td .chip {
-    min-width: 54px;
-    justify-content: center
-}
-
-td small {
-    margin-left: 6px;
-    color: #6f8091
-}
-
-.label {
-    gap: 8px;
-    font-size: 12px
-}
-
-.foot {
-    margin: 18px 0 0;
-    font-size: 12px;
-    color: var(--mute)
-}
-
-.rule {
-    font-size: 13px
-}
-
-.upper {
-    text-transform: capitalize
-}
-
-svg {
-    flex-shrink: 0
-}
-
-@media(max-width:900px) {
-    .cols {
-        grid-template-columns: 1fr
-    }
-
-    .stats {
-        grid-template-columns: 1fr 1fr;
-        gap: 10px
-    }
-
-    .alert {
-        padding: 10px
-    }
-
-    .queue {
-        margin-top: 14px
-    }
-
-    .title {
-        align-items: start
-    }
-
-    header>div {
-        gap: 22px
-    }
-}
-
-@media(max-width:620px) {
-    header>div {
-        height: auto;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding-top: 15px
-    }
-
-    nav {
-        order: 3;
-        width: 100%;
-        height: 45px
-    }
-
-    main {
-        padding-top: 22px
-    }
-
-    h1 {
-        font-size: 25px
-    }
-
-    h2 {
-        font-size: 16px
-    }
-
-    .stat {
-        padding: 13px
-    }
-
-    .stat strong {
-        font-size: 25px
-    }
-
-    .avatar {
-        width: 30px;
-        height: 30px
-    }
-
-    .avatar svg {
-        width: 18px
-    }
-
-    section {
-        padding: 15px
-    }
-
-    .title {
-        flex-wrap: wrap;
-        margin-bottom: 16px
-    }
-
-    .title p {
-        font-size: 13px
-    }
-
-    .track span {
-        width: 60px
-    }
-
-    .axis {
-        margin-left: 60px;
-        font-size: 10px
-    }
-
-    .track {
-        font-size: 11px
-    }
-
-    .rail i {
-        width: 9px;
-        height: 9px
-    }
-
-    .legend {
-        gap: 7px;
-        font-size: 11px
-    }
-
-    .line {
-        flex-wrap: wrap
-    }
-
-    .export {
-        font-size: 12px;
-        padding: 8px 10px
-    }
-
-    .flow {
-        gap: 6px
-    }
-
-    .event {
-        padding: 7px
-    }
-
-    .flow>span {
-        display: none
-    }
-
-    td,
-    th {
-        padding: 10px
-    }
-
-    .stat span {
-        font-size: 12px
-    }
-}
-.rules{display:flex;flex-wrap:wrap;gap:16px;align-items:center;padding:14px 20px;margin-bottom:18px}
-.rules label{display:flex;gap:9px;align-items:center;font-size:13px}
-.rules select{padding:7px 12px}
-#reset{border:1px solid var(--line);border-radius:7px;font-weight:600;color:var(--teal);padding:8px 12px;font-size:13px}
-.rules span{margin-left:auto}
-@media(max-width:620px){.rules{gap:9px;padding:12px}.rules strong{width:100%}}
-</style></head><body>
-<header><div><div class="brand"><svg width="30" height="34" viewBox="0 0 30 34" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 2 28 7v9Q28 26 15 32Q2 26 2 16V7Z"/><path d="M5 17h6l3-7 3 13 3-6h5"/></svg>Security Labs</div><span class="tag">Synthetic data</span></div></header>
-<main id="app"></main>
+  margin:0; min-height:100vh;
+  background:radial-gradient(ellipse 52% 550px at 8% 12%,#d3e7ff,transparent),
+    radial-gradient(ellipse 55% 520px at 94% 20%,#e1e0fc,transparent),
+    radial-gradient(ellipse 55% 62% at 86% 95%,#d3f3ef,transparent),
+    linear-gradient(145deg,#f3f8ff,#edf3fc 70%,#f7fbff);
+}
+button,select,input,textarea {font:inherit; color:inherit; background:none; border:none; padding:0}
+button,select,a,input[type=checkbox] {cursor:pointer}
+button,a {transition:background .16s,box-shadow .16s; text-decoration:none; font-weight:550; font-size:13px; color:inherit}
+button:disabled {opacity:.45; cursor:default}
+:focus-visible {outline:3px solid #456ded; outline-offset:2px}
+h1,h2,p {margin:0}
+h1,h2,.brand {font:750 19px/1.3 var(--heading); letter-spacing:-.03em}
+h1 {font-size:clamp(27px,3vw,35px)}
+p,small {color:var(--muted); overflow-wrap:anywhere}
+svg {flex:none; vertical-align:middle}
+.wrap {width:min(92%,1230px); margin:auto}
+.line,.actions,.top,.brand,.local,nav,button,a,.rules,.rules label,.rules h2,.legend,.legend span,.names,.flow,.event,.done-label,.bars,article,.tile {
+  display:flex; align-items:center; gap:8px;
+}
+.line {justify-content:space-between; gap:14px; flex-wrap:wrap}
+header {background:#ffffff91; border-bottom:1px solid #fff; backdrop-filter:blur(20px)}
+.top {gap:26px}
+.brand {font-size:23px; margin-right:34px}
+nav {gap:28px}
+nav button {color:var(--muted); height:68px; position:relative}
+nav button[aria-current],nav button:hover,.link,a:hover {color:var(--blue)}
+nav button[aria-current]::after {content:""; position:absolute; inset:auto 0 -1px; height:3px; border-radius:4px; background:#3676dc}
+.local {color:#336962; margin-left:auto; font-size:12px; font-weight:550}
+.local span {border-radius:50%; width:8px; height:8px; background:#1bb496; box-shadow:0 0 0 4px #27be9e19}
+a {padding-left:24px; border-left:var(--line)}
+.hero {margin:28px 0 21px}
+.hero p {font-size:13px; margin-top:5px; max-width:min(82vw,560px); white-space:pre-wrap}
+.actions {gap:11px; flex-wrap:wrap}
+.actions button,dialog button,select,input[type=search],textarea {
+  background:#ffffffbc; border:1px solid #91a8c65c; border-radius:11px;
+  padding:0 15px; height:42px; justify-content:center; font-weight:550;
+}
+.actions button:hover:enabled,dialog button:hover {background:white; box-shadow:0 3px 12px #23458112}
+button.primary {background:linear-gradient(120deg,#387deb,#255acd); color:white; border-color:#255acd80; box-shadow:0 4px 11px #235dcb24,inset 0 1px #ffffff47}
+button.primary:hover:enabled {background:#2056ba}
+.glass {
+  border-radius:20px; background:#ffffffae; border:1px solid #fffffff7;
+  box-shadow:0 6px 24px #324d760c,inset 0 1px 3px #ffffffaa; backdrop-filter:blur(24px);
+}
+#stats,.grid,#detail {display:grid; gap:18px}
+#stats {grid-template-columns:repeat(4,minmax(0,1fr))}
+.blue {--color:#447df0; --tint:#e0ebff}
+.teal {--color:#119e9e; --tint:#d3f5f2}
+.purple {--color:#8662df; --tint:#eee5ff}
+.rose {--color:#ea617a; --tint:#ffe1ea}
+article {min-height:109px; padding:17px 20px; gap:14px; background:linear-gradient(125deg,#fffd,color-mix(in srgb,var(--tint) 64%,#ffffff70))!important}
+article span:not(.tile) {font-size:13px; font-weight:550; color:#465b76}
+article strong {display:block; font:650 35px/1.15 "Space Grotesk",sans-serif; letter-spacing:-.04em; margin-top:4px}
+.tile {flex:none; width:46px; height:46px; justify-content:center; border-radius:15px; color:var(--color); background:var(--tint); border:1px solid #ffffffcc; box-shadow:inset 0 1px 2px #fff7,0 4px 9px #5066a00a}
+.bars {margin-left:auto; align-items:end; gap:3px; width:31%; max-width:90px; height:44px; align-self:end; margin-bottom:8px}
+.bars b {flex:1; border-radius:4px; background:linear-gradient(var(--color),color-mix(in srgb,var(--color) 44%,white))}
+.rules {margin:18px 0; padding:14px 22px; font-size:13px; flex-wrap:wrap}
+.rules h2 {font-size:15px; margin-right:10px; padding-right:18px; border-right:var(--line)}
+.rules svg,.link {color:var(--blue)}
+select,input[type=search] {font-size:13px; padding:0 10px; height:35px; border-radius:9px}
+.rules select {width:63px; color:var(--blue); font-weight:650}
+.link {font-size:12.5px; gap:6px}
+.link:hover {text-decoration:underline}
+#reset {margin-left:13px}
+#summary {margin-left:auto; color:var(--muted); font-size:12px}
+.grid {grid-template-columns:1.65fr 1fr}
+.panel {padding:22px 24px}
+.panel>.line:first-child {min-height:35px}
+.legend {gap:17px; color:var(--muted); font-size:12px}
+.failure,.success,.dot {display:inline-block; flex:none; width:10px; height:10px; border-radius:50%; background:var(--dot)}
+.failure,.high {--dot:#ee647e}
+.success {--dot:#19b698}
+.review {--dot:#eca338}
+#tracks,#queue,.flow {overflow:auto; scrollbar-width:thin; scrollbar-color:#b3c6de transparent}
+#tracks {margin:12px -5px 0; max-height:258px; padding:0 5px}
+.track {width:100%; height:43px; padding:0 24px 0 12px; border-radius:10px; gap:14px}
+.track:hover,.record:hover,.alert:hover {background:#f5f9ff}
+.track[aria-pressed=true] {background:#e2eeff; color:#2359bb}
+.track:focus-visible {outline-offset:-3px}
+.account {overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:500 13px var(--mono); text-align:left}
+.track .account {width:87px; flex:none}
+.rail {position:relative; flex:1; height:100%; background:repeating-linear-gradient(to right,#8ca3c72a 0 1px,transparent 1px 25%); border-right:1px solid #8ca3c72a}
+.rail::before {content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:#9daecb55}
+.rail b {position:absolute; top:50%; transform:translate(-50%,-50%); width:13px; height:13px; border:2px solid white; box-shadow:0 0 0 3px color-mix(in srgb,var(--dot) 14%,transparent)}
+#axis {margin:10px 6px 0 94px; display:flex; justify-content:space-between; color:var(--muted); font:500 11px var(--mono)}
+#count {font:600 13px Inter,sans-serif; color:#285fc4; background:#e1edff; padding:3px 8px; border-radius:20px; vertical-align:middle}
+#queue {margin:14px -4px -4px; max-height:291px; padding:4px; display:grid; gap:10px}
+.alert {border-radius:13px; min-height:87px; background:#ffffff8c; border:var(--line); padding:12px 15px; width:100%; gap:12px; text-align:left}
+.alert[aria-pressed=true] {background:#eaf2ff; border-color:#73a4f6; box-shadow:0 0 0 2px #3877df12}
+.alert-body {flex:1}
+.dot {align-self:flex-start; width:9px; height:9px; margin-top:11px; box-shadow:0 0 0 4px color-mix(in srgb,var(--dot) 14%,transparent)}
+.names {gap:10px; flex-wrap:wrap}
+.alert .account {font-size:14px}
+.badge,.done {background:#e9eff8; color:#526880; font-size:11px; font-weight:600; padding:3px 9px; border-radius:20px}
+.badge.high {color:#a82d4c; background:#ffdee6}
+.badge.review {color:#87530d; background:#ffedc9}
+.done {color:#0b6e55; background:#daf9ef}
+.meta {color:var(--muted); display:block; margin-top:6px; font-size:12px; font-weight:450}
+.alert svg {color:#67809d}
+.empty {text-align:center; padding:46px 8px; font-size:13px}
+#detail {grid-template-columns:1.65fr 1fr; margin-top:18px; scroll-margin:14px}
+.evidence:only-child {grid-column:1/-1}
+.evidence p,dialog p {font-size:13px; margin:9px 0 14px; line-height:1.65}
+.evidence .account {max-width:55%; color:var(--blue)}
+.flow {display:flex; gap:10px; padding:2px 0 9px}
+.event {align-items:flex-start; display:grid; grid-template-columns:auto 1fr; align-items:center; flex:none; gap:2px 8px; padding:9px 14px; border-radius:11px; background:#fff9; border:var(--line); font:500 12px var(--mono)}
+.event span {grid-column:2; font:500 11px Inter,sans-serif; color:var(--muted)}
+#history {margin-top:4px}
+.review-panel {border-left:var(--line); padding-left:23px; font-size:13px; font-weight:600}
+.done-label {font-size:12px; font-weight:500; gap:4px}
+input[type=checkbox] {accent-color:#2161cc; width:16px; height:16px}
+textarea {width:100%; padding:10px 12px; margin:9px 0 3px; height:82px; resize:vertical; font-size:13px; font-weight:400}
+small {font-weight:450; font-size:11px}
+footer {padding:18px 4px; font-size:12px; color:var(--muted)}
+#rows {margin:14px auto}
+.record {display:grid; width:100%; grid-template-columns:1fr 1.5fr 110px 16px; text-align:left; padding:14px 8px; border-bottom:var(--line)}
+.record b {margin-right:7px}
+time {font:500 12px var(--mono)}
+.pages {color:var(--muted); font-size:12px}
+.pages button {height:34px}
+dialog {width:min(460px,92vw); border:1px solid white; border-radius:22px; padding:26px; background:#f8fbff; color:var(--ink); box-shadow:0 24px 80px #2037664a}
+dialog::backdrop {background:#1a375450; backdrop-filter:blur(5px)}
+dialog .actions {justify-content:flex-end}
+input[type=file] {width:100%}
+pre {font:500 12px var(--mono); overflow:auto; padding:12px; background:#e9f1fc; border-radius:10px}
+#error {color:#972040}
+@media(max-width:1160px) {
+  .wrap {width:94%}
+  article {padding:15px; gap:10px}
+  .bars {width:26%; gap:2px}
+  .panel {padding:19px}
+  .grid,#detail {grid-template-columns:1.45fr 1fr}
+  #stats,.grid,#detail {gap:13px}
+}
+@media(max-width:990px) {
+  .tile {width:38px; height:38px; border-radius:12px}
+  article {gap:8px; padding:12px; min-height:94px}
+  .bars {width:21%; gap:1px}
+  #summary {display:none}
+  .top {gap:14px}
+  .brand {margin-right:10px}
+}
+@media(max-width:850px) {
+  #stats {grid-template-columns:1fr 1fr}
+  .grid,#detail {grid-template-columns:100%}
+  .bars {width:35%; gap:3px}
+  .review-panel {padding:15px 0 0; border-left:0; border-top:var(--line)}
+  .rules {padding:14px}
+  .rules h2 {font-size:14px; padding:0; border:none}
+  #reset {margin-left:auto}
+  .local {display:none}
+  .top a {margin-left:auto}
+  .hero {margin:22px 0 16px}
+}
+@media(max-width:640px) {
+  .wrap {width:92%}
+  .top {flex-wrap:wrap; padding-top:12px; gap:4px}
+  .brand {font-size:20px}
+  .local {display:flex}
+  .top a {margin-left:10px; padding-left:12px; font-size:12px}
+  nav {width:100%; order:3; gap:22px}
+  nav button {height:45px}
+  #stats,.grid,#detail {gap:11px}
+  .hero .actions {display:grid; grid-template-columns:1fr 1fr; width:100%}
+  .actions button {padding:0 9px}
+  #demo {grid-column:1/-1}
+  article {position:relative; padding:12px; display:block}
+  article span:not(.tile) {font-size:11.5px}
+  .tile {position:absolute; right:9px; top:11px; width:27px; height:27px; border-radius:9px}
+  .tile svg {width:16px}
+  .bars {position:absolute; right:11px; bottom:7px; height:28px; width:42%; max-width:85px; gap:2px}
+  article strong {font-size:28px; margin-top:10px}
+  .glass {border-radius:16px}
+  .rules {margin:13px 0; font-size:12px; gap:9px 5px}
+  .rules h2 {width:55%; order:0}
+  #reset {order:1}
+  .rules label {order:2; gap:4px}
+  .rules select {width:48px; padding:0 4px}
+  .panel {padding:15px}
+  h2 {font-size:16px}
+  .legend {gap:9px; font-size:11px}
+  .legend span {gap:4px}
+  .track {padding:0 13px 0 6px; gap:4px}
+  .track .account {width:64px; font-size:12px}
+  #axis {margin-left:54px; margin-right:0; font-size:10px}
+  .minor {display:none}
+  .rail b {width:10px; height:10px; border-width:1px}
+  .record {grid-template-columns:1fr 1fr 73px; padding-inline:0; font-size:12px}
+  .record svg {display:none}
+  #search {width:100%}
+  .alert {padding:12px}
+  textarea,input[type=search] {font-size:16px}
+}
+@media(max-width:380px) {
+  .local {display:none}
+  .top a {margin-left:auto}
+  .rules {padding:12px 8px}
+  .rules label {font-size:11px}
+  .bars {max-width:36%}
+  .pages .actions {gap:6px}
+}
+
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <div class="brand">
+      <svg width="36" height="38" viewBox="0 0 36 38" aria-hidden="true">
+        <defs><linearGradient id="mark" x2="1" y2="1"><stop stop-color="#55b6ec"/><stop offset="1" stop-color="#244dcf"/></linearGradient></defs>
+        <path fill="url(#mark)" d="M18 1 34 7v10q0 13-16 20Q2 30 2 17V7Z"/>
+        <path d="M7 19h6l3-8 4 14 3-8h6" stroke="white" fill="none" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+      </svg>Signal
+    </div>
+    <nav aria-label="Analysis">
+      <button id="overview" aria-current="page"><i data-icon="grid"></i>Overview</button>
+      <button id="log"><i data-icon="list"></i>Event log</button>
+    </nav>
+    <div class="local"><span></span>Offline mode</div>
+    <a href="https://github.com/Nagesh-kamane/Login-Alert-Triage" target="_blank" rel="noreferrer" aria-label="GitHub repository"><i data-icon="code"></i>GitHub</a>
+  </div>
+</header>
+<main class="wrap">
+  <div class="hero line">
+    <div><h1>Login alert triage</h1><p id="source"></p></div>
+    <div class="actions">
+      <button id="demo" hidden>Load demo</button>
+      <button id="import"><i data-icon="upload"></i>Import CSV</button>
+      <button class="primary" id="export"><i data-icon="download"></i>Export JSON</button>
+    </div>
+  </div>
+  <section id="stats" aria-label="Dataset totals"></section>
+  <section class="rules glass">
+    <h2><i data-icon="sliders"></i>Alert rule</h2>
+    <label><select id="failures" aria-label="Failed logins"><option>2</option><option selected>3</option><option>4</option><option>5</option></select> failed logins</label>
+    <label>within <select id="minutes" aria-label="Window in minutes"><option>2</option><option>3</option><option selected>5</option><option>10</option></select> minutes</label>
+    <button id="reset" class="link"><i data-icon="reset"></i>Reset rule</button>
+    <span id="summary" role="status"></span>
+  </section>
+  <div id="dashboard">
+    <div class="grid">
+      <section class="glass panel">
+        <div class="line">
+          <h2>Event timeline</h2>
+          <div class="legend"><span><b class="failure"></b>Failed</span><span><b class="success"></b>Success</span></div>
+        </div>
+        <div id="tracks"></div><div id="axis"></div>
+      </section>
+      <section class="glass panel">
+        <div class="line">
+          <h2>Alert queue <span id="count"></span></h2>
+          <select id="filter" aria-label="Filter alerts">
+            <option value="all">All alerts</option><option value="high">High priority</option>
+            <option value="review">Review</option><option value="open">Unreviewed</option>
+            <option value="done">Reviewed</option>
+          </select>
+        </div>
+        <div id="queue"></div>
+      </section>
+    </div>
+    <section id="detail" class="glass panel" tabindex="-1" aria-label="Selected account"></section>
+  </div>
+  <section id="records" class="glass panel" hidden>
+    <div class="line">
+      <h2>Event log</h2>
+      <div class="actions">
+        <input id="search" type="search" placeholder="Find account…" aria-label="Search accounts">
+        <select id="result" aria-label="Filter login results"><option value="all">All results</option><option value="failure">Failed</option><option value="success">Success</option></select>
+      </div>
+    </div>
+    <div id="rows"></div>
+    <div class="line pages"><span id="range" role="status"></span><div class="actions"><button id="previous">Previous</button><button id="next">Next</button></div></div>
+  </section>
+  <footer class="line"><span>All times in UTC · Session data stays in this tab.</span><button id="help" class="link">How alerts work <i data-icon="info"></i></button></footer>
+</main>
+<dialog id="upload" aria-labelledby="import-title">
+  <h2 id="import-title">Analyze a local CSV</h2>
+  <p>Choose a UTF-8 file with time, user and result columns. Use pseudonyms and timestamps with a time zone. Results must be success or failure.</p>
+  <pre>time,user,result
+2026-01-12T09:00:00Z,demo-a,failure</pre>
+  <p>Up to 2 MB, 5,000 events and 500 accounts. Loading a file clears current review notes. Export first to keep a copy.</p>
+  <input type="file" id="file" accept=".csv,text/csv" aria-label="Login CSV">
+  <p role="alert" id="error"></p>
+  <div class="actions"><button data-close>Cancel</button><button class="primary" id="load">Analyze file</button></div>
+</dialog>
+<dialog id="guide" aria-labelledby="guide-title">
+  <h2 id="guide-title">How alerts work</h2>
+  <p>Each account has its own rolling window. Failures exactly on the boundary count. The alert opens as soon as the threshold is reached.</p>
+  <p>A successful login while the threshold still holds raises the priority to high. Any success clears the failure history. This pattern alone does not establish compromise.</p>
+  <p>Each summary chart shows counts in 12 equal time intervals. Account counts use the first appearance of each account. Alert counts use opening time.</p>
+  <p>Notes and review status belong to the selected rule and alert. Export JSON before closing this tab or switching files.</p>
+  <button data-close class="primary">Got it</button>
+</dialog>
 <script>
+'use strict';
 const data = {"events": [{"time": "2026-01-12T09:00:00+00:00", "user": "demo-a", "result": "failure"}, {"time": "2026-01-12T09:01:00+00:00", "user": "demo-b", "result": "success"}, {"time": "2026-01-12T09:02:00+00:00", "user": "demo-a", "result": "failure"}, {"time": "2026-01-12T09:03:00+00:00", "user": "demo-c", "result": "failure"}, {"time": "2026-01-12T09:03:30+00:00", "user": "demo-a", "result": "failure"}, {"time": "2026-01-12T09:04:00+00:00", "user": "demo-a", "result": "success"}, {"time": "2026-01-12T09:05:00+00:00", "user": "demo-b", "result": "failure"}, {"time": "2026-01-12T09:06:00+00:00", "user": "demo-b", "result": "success"}, {"time": "2026-01-12T09:07:00+00:00", "user": "demo-c", "result": "failure"}, {"time": "2026-01-12T09:08:00+00:00", "user": "demo-c", "result": "failure"}, {"time": "2026-01-12T09:09:00+00:00", "user": "demo-d", "result": "failure"}, {"time": "2026-01-12T09:15:00+00:00", "user": "demo-d", "result": "failure"}, {"time": "2026-01-12T09:16:00+00:00", "user": "demo-d", "result": "failure"}, {"time": "2026-01-12T09:17:00+00:00", "user": "demo-e", "result": "success"}, {"time": "2026-01-12T09:17:30+00:00", "user": "demo-f", "result": "failure"}, {"time": "2026-01-12T09:18:00+00:00", "user": "demo-f", "result": "failure"}, {"time": "2026-01-12T09:19:00+00:00", "user": "demo-f", "result": "failure"}, {"time": "2026-01-12T09:20:00+00:00", "user": "demo-f", "result": "success"}], "limit": 3, "minutes": 5};
-const {events} = data;
-const accounts = [...new Set(events.map(e => e.user))];
-let {minutes,limit} = data;
-let alerts = [];
-const $ = s => document.querySelector(s);
+// CSV state machine supports quoted fields, doubled quotes, CRLF and embedded newlines.
+function parseCSV(input) {
+  const text = input.replace(/^\uFEFF/,'');
+  let row = [], field = '', quoted = false, closed = false, headers;
+  const records = [];
+  const invalid = msg => {throw new Error(`Record ${records.length+2}: ${msg}`)};
+  function endField() {
+    row.push(field);
+    field = '';
+    closed = false;
+    if (row.length > 100) throw new Error('Use at most 100 columns.');
+  }
+  function endRow() {
+    if (!row.length && !field && !closed) return;
+    endField();
+    if (!headers) {
+      headers = row;
+      if (new Set(headers).size !== headers.length ||
+          !['user','result','time'].every(key => headers.includes(key))) {
+        throw new Error('Use unique headers including time, user and result.');
+      }
+    } else {
+      if (row.length !== headers.length) invalid('incorrect column count.');
+      const user = row[headers.indexOf('user')].trim();
+      const result = row[headers.indexOf('result')];
+      const time = utc(row[headers.indexOf('time')]);
+      if (!user || user.length>128 || /[\x00-\x1f]/.test(user)) invalid('use a single-line account name of 1–128 characters.');
+      if (result!=='failure' && result!=='success') invalid('expected success or failure.');
+      if (!time) invalid('expected an ISO timestamp with seconds and Z or ±HH:MM.');
+      records.push({time,user,result});
+      if (records.length>5000) throw new Error('Use at most 5,000 events.');
+    }
+    row = [];
+  }
+  for (let i=0; i<text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch!=='"') field+=ch;
+      else if (text[i+1]==='"') {field+='"'; i++}
+      else {quoted=false; closed=true}
+    } else if (ch===',') endField();
+    else if (ch==='\r' || ch==='\n') {
+      endRow();
+      if (ch==='\r' && text[i+1]==='\n') i++;
+    } else if (closed) invalid('unexpected character after closing quote.');
+    else if (ch==='"') {
+      if (field) invalid('unexpected quote.');
+      quoted = true;
+    } else field+=ch;
+  }
+  if (quoted) invalid('unterminated quote.');
+  endRow();
+  if (!records.length) throw new Error('No login events found.');
+  if (new Set(records.map(e=>e.user)).size>500) throw new Error('Use at most 500 accounts.');
+  return records.sort((a,b)=>Date.parse(a.time)-Date.parse(b.time));
+}
 
-// build.py normalizes the synthetic fixture to UTC and sorts it stably by time.
-function analyze() {
-  const queues = new Map(accounts.map(u=>[u,[]]));
-  const active = new Map();
-  const cases = [];
-  for (const {user,time,result} of events) {
+function utc(value) {
+  const match = /^(\d{4}-\d\d-\d\d)T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,3})?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value);
+  if (!match || value.startsWith('0000') || !Number.isFinite(Date.parse(value))) return null;
+  if (new Date(match[1]).toISOString().slice(0,10)!==match[1]) return null;
+  const stamp = new Date(value);
+  if (stamp.getUTCFullYear()<1 || stamp.getUTCFullYear()>9999) return null;
+  return stamp.toISOString().replace('.000Z','Z').replace(/(\.\d{3})Z/,'$1000Z').replace('Z','+00:00');
+}
+
+// Keep event indices separate from the portable report, including for tied timestamps.
+function analyze(events,limit,minutes) {
+  const queues = new Map(), active = new Map(), cases = [];
+  events.forEach(({time,user,result},index)=>{
+    if (!queues.has(user)) queues.set(user,[]);
     const queue = queues.get(user);
-    while (queue.length && Date.parse(time)-Date.parse(queue[0])>minutes*60000) queue.shift();
+    while (queue.length && Date.parse(time)-Date.parse(events[queue[0]].time)>minutes*60000) queue.shift();
     if (queue.length<limit) active.delete(user);
-    if (result === 'success') {
+    if (result==='success') {
       if (active.has(user)) {
-        Object.assign(active.get(user), {priority:'high',successful_login:time});
+        const entry=active.get(user);
+        entry.indices.push(index);
+        Object.assign(entry.alert,{priority:'high',successful_login:time});
         active.delete(user);
       }
       queue.length=0;
     } else {
-      queue.push(time);
+      queue.push(index);
       if (queue.length===limit) {
-        const item={user, opened:time, priority:'review', failure_times:[...queue]};
-        active.set(user,item);
-        cases.push(item);
-      } else if (queue.length>limit) active.get(user).failure_times.push(time);
+        const alert={user,opened:time,priority:'review',failure_times:queue.map(i=>events[i].time)};
+        const entry={alert,indices:[...queue],key:[limit,minutes,index].join('/')};
+        active.set(user,entry);
+        cases.push(entry);
+      } else if (queue.length>limit) {
+        const entry=active.get(user);
+        entry.alert.failure_times.push(time);
+        entry.indices.push(index);
+      }
     }
-  }
-  return cases.sort((a,b)=>Number(a.priority!=='high')-Number(b.priority!=='high'));
+  });
+  return cases.sort((a,b)=>Number(a.alert.priority!=='high')-Number(b.alert.priority!=='high'));
 }
-function options(values,selected) {
-  return values.map(v=>'<option '+(v===selected?'selected':'')+'>'+v+'</option>').join('');
-}
-const app = document.querySelector('#app');
+
 const icons = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
   pulse: 'M2 12h5l4-9 3 18 4-9h4',
@@ -667,78 +445,265 @@ const icons = {
   bell: 'M4 17h16l-2-4V9a6 6 0 1 0-12 0v4zM10 20q2 3 4 0',
   warning: 'M12 3 1 21h22ZM12 10v4m0 3v.2',
   check: 'M4 12l5 5L20 6',
-  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3'
+  lock: 'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3M12 14v3',
+  upload:'M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  list:'M8 5h13M8 12h13M8 19h13M3 5h.2m-.2 7h.2m-.2 7h.2',
+  reset:'M4 10a8 8 0 1 1 2 8M4 4v6h6',
+  sliders:'M3 6h4m4 0h10M3 17h10m4 0h4M7 4h4v4H7zM13 15h4v4h-4z',
+  code:'m7 7-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+  info:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 11v5M12 8h.1',
+  arrow:'m9 6 6 6-6 6'
 };
-const icon = (k, w = 21) => '<svg width="' + w + '" height="' + w + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="' + icons[k] + '"/></svg>';
-const safe = x => String(x).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
-const chip = (value, klass = value) => '<span class="chip upper ' + klass + '">' + value + '</span>';
 
-function topbar(name, caption, type, stats) {
-  return '<div class="title"><div><h1>' + name + '</h1><p>' + caption + '</p></div><button class="export" id="export">' + icon('download', 16) + 'Export ' + type + '</button></div><div class="stats">' + stats.map(([label, n, k]) => '<div class="stat"><div><span>' + label + '</span><strong>' + n + '</strong></div><div class="avatar">' + icon(k) + '</div></div>').join('') + '</div>'
+const $=s=>document.querySelector(s);
+const all=s=>[...document.querySelectorAll(s)];
+const safe=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const icon=(name,size=17)=>`<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9"><path d="${icons[name]}"/></svg>`;
+all('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+const clock=t=>t.slice(11,19)+(t.includes('.')?t.slice(19,23):'');
+const date=t=>new Date(t).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const stamp=t=>(multiDay?t.slice(0,10)+' ':'')+clock(t);
+const badge=priority=>`<span class="badge ${priority}">${priority==='high'?'High':priority==='review'?'Review':'No alert'}</span>`;
+const reviews=new Map();
+let events,accounts,start,end,multiDay,entries,selected,user,page=0;
+const perPage=12;
+function rule() {
+  return {failures:Number($('#failures').value),minutes:Number($('#minutes').value)};
 }
-
-function download(filename, text) {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([text], {
-    type: 'text/plain'
-  }));
-  link.download = filename;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(link.href), 1500)
-}
-let selected;
-const clock = t => t.substr(11, 8);
-
-function loginPanel() {
-  alerts = analyze();
-  selected = alerts[0]?.user || accounts[0];
-  const summary = {events:events.length,accounts:accounts.length,alerts,rule:{failures:limit,minutes}};
-  const times = events.map(e => Date.parse(e.time)),
-    start = Math.min(...times),
-    range = Math.max(...times) - start || 60000;
-  const pos = t => 100 * (Date.parse(t) - start) / range;
-  const ticks = [0, 25, 50, 75, 100];
-  app.innerHTML = topbar('Login activity', 'Inspect sign-in patterns and review alerts from the sample log.', 'JSON', [
-      ['Login events', events.length, 'pulse'],
-      ['Accounts', accounts.length, 'people'],
-      ['Alerts', alerts.length, 'bell'],
-      ['High priority', alerts.filter(a => a.priority === 'high').length, 'warning']
-    ]) +
-    `<section class="rules"><strong>Alert rule</strong>
-    <label>Failed logins <select id="failures">${options([2,3,4,5],limit)}</select></label>
-    <label>Window (minutes) <select id="minutes">${options([2,3,5,10],minutes)}</select></label>
-    <button id="reset">Reset rule</button>
-    <span class="muted" aria-live="polite">${alerts.length} alerts from ${events.length} events</span></section>` +
-    '<div class="cols"><section><div class="line"><h2>Event timeline</h2><div class="legend"><span><i class="bad"></i>Failed</span><span><i></i>Success</span></div></div><p class="muted">' + new Date(start).toLocaleDateString('en-GB', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      timeZone: 'UTC'
-    }) + ' · UTC</p><div class="plot">' + accounts.map(u => '<button class="track" data-user="' + safe(u) + '"><span>' + safe(u) + '</span><div class="rail">' + ticks.map(x => '<b style="left:' + x + '%"></b>').join('') + events.filter(e => e.user === u).map(e => '<i class="' + e.result + '" style="left:' + pos(e.time) + '%" title="' + clock(e.time) + ' · ' + e.result + '"></i>').join('') + '</div></button>').join('') + '<div class="axis">' + ticks.map(x => '<label style="left:' + x + '%">' + clock(new Date(start + x * range / 100).toISOString()).slice(0, 5) + '</label>').join('') + '</div></div></section>' +
-    '<section><div class="line"><h2>Alert queue</h2><span class="muted">By priority</span></div><div class="queue">' + alerts.map(a => '<button data-user="' + safe(a.user) + '" class="alert"><div class="line"><b>' + safe(a.user) + '</b>' + chip(a.priority) + '</div><small>' + clock(a.opened) + ' · ' + a.failure_times.length + ' failures' + (a.successful_login ? ' then success' : '') + '</small></button>').join('') + '</div></section></div><section class="lower" id="detail" aria-live="polite"></section><p class="foot">Rule · ' + limit + ' failed logins per account within ' + minutes + ' minutes. A successful login while the rule still applies raises the priority.</p>';
-  for (const id of ['#minutes','#failures']) {
-    $(id).onchange=()=>{
-      minutes=Number($('#minutes').value);
-      limit=Number($('#failures').value);
-      loginPanel();
-      $(id).focus({preventScroll:true});
-    };
-  }
-  $('#reset').onclick=()=>{minutes=data.minutes;limit=data.limit;loginPanel()};
-  if (!alerts.length) $('.queue').textContent='No accounts meet this rule. Try fewer failures or a longer window.';
-  document.querySelector('#export').onclick = () => download('alerts.json', JSON.stringify(summary, null, 2));
-  document.querySelectorAll('[data-user]').forEach(b => b.onclick = () => showUser(b.dataset.user));
-  showUser(selected)
-}
-
-function showUser(u) {
-  selected = u;
-  document.querySelectorAll('[data-user]').forEach(b => {
-    b.classList.toggle('sel', b.dataset.user === u);
-    b.setAttribute('aria-pressed', b.dataset.user === u)
+function setDataset(rows,name) {
+  events=rows;
+  accounts=new Map();
+  events.forEach((event,i)=>{
+    if (!accounts.has(event.user)) accounts.set(event.user,[]);
+    accounts.get(event.user).push(i);
   });
-  const a = alerts.find(a => a.user === u);
-  document.querySelector('#detail').innerHTML = '<div class="line"><h2>Account history · ' + safe(u) + '</h2>' + (a ? chip(a.priority === 'high' ? 'High priority' : 'Review', a.priority) : chip('No alert', 'allow')) + '</div><p class="rule">' + (a ? (a.successful_login ? 'A login succeeded after repeated failures. Check the authentication history before deciding whether to escalate.' : 'Repeated failures met the alert threshold. No success occurred while the case qualified for escalation.') : 'This account stayed below the alert threshold.') + '</p><div class="flow">' + events.filter(e => e.user === u).map(e => '<div class="event">' + clock(e.time) + chip(e.result === 'failure' ? 'Failed' : 'Success', e.result === 'failure' ? 'deny' : 'allow') + '</div>').join('<span>→</span>') + '</div>'
+  start=Date.parse(rows[0].time);
+  end=Date.parse(rows.at(-1).time);
+  multiDay=rows[0].time.slice(0,10)!==rows.at(-1).time.slice(0,10);
+  $('#source').textContent=`${name||'Demo dataset'}  ·  ${date(start)}${multiDay?' – '+date(end):''}  ·  UTC`;
+  $('#demo').hidden=!name;
+  reviews.clear();
+  $('#search').value='';
+  $('#result').value='all';
+  page=0;
+  $('#tracks').scrollTop=0;
+  updateRule();
+  switchTab(false);
 }
-loginPanel();
-</script></body></html>
+
+function updateRule() {
+  const {failures,minutes}=rule();
+  entries=analyze(events,failures,minutes);
+  selected=entries[0];
+  user=selected?.alert.user??events[0].user;
+  $('#filter').value='all';
+  $('#queue').scrollTop=0;
+  const high=entries.filter(e=>e.alert.priority==='high');
+  const cards=[
+    ['Login events','pulse',events.map(e=>e.time),'blue'],
+    ['Accounts','people',[...accounts.values()].map(ids=>events[ids[0]].time),'teal'],
+    ['Alerts','bell',entries.map(e=>e.alert.opened),'purple'],
+    ['High priority','warning',high.map(e=>e.alert.opened),'rose']
+  ];
+  $('#stats').innerHTML=cards.map(([label,name,times,color])=>{
+    const bins=Array(12).fill(0);
+    for (const t of times) bins[Math.min(11,Math.floor(position(t)*12))]++;
+    const peak=Math.max(1,...bins);
+    const bars=bins.map(n=>`<b style="height:${n?Math.max(10,100*n/peak):6}%;opacity:${n?0.56+0.44*n/peak:0.22}"></b>`).join('');
+    return `<article class="glass ${color}"><span class="tile">${icon(name,23)}</span>
+      <div><span>${label}</span><strong>${times.length}</strong></div>
+      <div class="bars" aria-hidden="true">${bars}</div></article>`;
+  }).join('');
+  drawTracks();
+  drawQueue();
+  detail();
+}
+const position=t=>(Date.parse(t)-start)/(end-start||1);
+function drawTracks() {
+  const ticks=end===start?[0]:[0,.25,.5,.75,1];
+  $('#tracks').innerHTML=[...accounts].map(([name,ids],index)=>{
+    const marks=ids.map(i=>{
+      const {time,result}=events[i];
+      return `<b class="${result}" data-event="${i}" title="${stamp(time)} · ${result}" style="left:${position(time)*100}%"></b>`;
+    }).join('');
+    return `<button class="track" data-index="${index}" aria-label="${safe(name)}, ${ids.length} events">
+      <span class="account">${safe(name)}</span><span class="rail">${marks}</span></button>`;
+  }).join('');
+  const format=t=>{
+    if (end-start>=86400000) return new Date(t).toISOString().slice(0,10);
+    return new Date(t).toISOString().slice(11,end-start>=240000?16:19);
+  };
+  $('#axis').innerHTML=ticks.map((v,i)=>`<span class="tick${i%2?' minor':''}">${format(start+(end-start)*v)}</span>`).join('');
+  const names=[...accounts.keys()];
+  all('.track').forEach((el,i)=>el.onclick=()=>select(names[i],entries.find(e=>e.alert.user===names[i])));
+}
+
+function drawQueue() {
+  const filter=$('#filter').value;
+  const reviewed=e=>!!reviews.get(e.key)?.done;
+  const pending=entries.filter(e=>!reviewed(e)).length;
+  $('#summary').textContent=`${pending} of ${entries.length} alerts unreviewed`;
+  const visible=entries.filter(e=>filter==='all'||e.alert.priority===filter||
+    (filter==='done'&&reviewed(e))||(filter==='open'&&!reviewed(e)));
+  $('#count').textContent=visible.length;
+  $('#queue').innerHTML=visible.map(({alert:a,key})=>`
+    <button class="alert" data-key="${key}">
+      <span class="dot ${a.priority}"></span>
+      <span class="alert-body"><span class="names"><strong class="account">${safe(a.user)}</strong>
+      ${badge(a.priority)}${reviews.get(key)?.done?'<span class="done">Reviewed</span>':''}</span>
+      <span class="meta">${stamp(a.opened)} · ${a.failure_times.length} failures${a.successful_login?' → success':''}</span></span>
+      ${icon('arrow',16)}
+    </button>`).join('')||`<p class="empty">${entries.length?'No alerts match this filter.':'No alerts meet this rule. Try fewer failures or a longer window.'}</p>`;
+  all('.alert').forEach((el,i)=>el.onclick=()=>select(visible[i].alert.user,visible[i]));
+  highlight();
+}
+function highlight() {
+  all('.alert').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.key===selected?.key)));
+  all('.track').forEach(el=>el.setAttribute('aria-pressed',String(el.firstElementChild.textContent===user)));
+}
+function select(name,entry) {
+  user=name;
+  selected=entry;
+  highlight();
+  detail();
+  if (matchMedia('(max-width:850px)').matches) $('#detail').focus();
+  $('#detail').scrollIntoView({block:'nearest'});
+}
+function detail() {
+  const a=selected?.alert;
+  const saved=reviews.get(selected?.key);
+  const evidence=selected?.indices||accounts.get(user);
+  const description=!a?'This account did not trigger an alert. Showing all its events.':
+    a.successful_login?'A sign-in succeeded while the failure threshold was still met. Check device and MFA history.':
+    'Repeated failures reached the threshold. No success occurred while this alert qualified for escalation.';
+  $('#detail').innerHTML=`<div class="evidence">
+    <div class="names"><h2>${a?'Alert evidence':'Account history'}</h2><strong class="account">${safe(user)}</strong>${badge(a?.priority||'none')}</div>
+    <p>${description}</p>
+    <div class="flow">${evidence.map(i=>{
+      const {time,result}=events[i];
+      return `<span class="event"><b class="${result}"></b>${stamp(time)}<span>${result==='failure'?'Failed':'Success'}</span></span>`;
+    }).join('')}</div>
+    <button class="link" id="history">View account log ${icon('arrow',14)}</button>
+  </div>
+  ${a?`<div class="review-panel">
+    <div class="line"><label for="note">Review notes</label>
+      <label class="done-label"><input id="done" type="checkbox" ${saved?.done?'checked':''}>Reviewed</label>
+    </div>
+    <textarea id="note" maxlength="1000" placeholder="Add context or next steps…"></textarea>
+    <small>Saved in this tab · Included in JSON export</small>
+  </div>`:''}`;
+  $('#history').onclick=()=>{
+    $('#search').value=user;
+    $('#result').value='all';
+    page=0;
+    switchTab(true,user);
+  };
+  if (a) {
+    $('#note').value=saved?.note||'';
+    const save=()=>reviews.set(selected.key,{note:$('#note').value,done:$('#done').checked});
+    $('#note').oninput=save;
+    $('#done').onchange=()=>{save();drawQueue()};
+  }
+}
+
+let exactAccount;
+function switchTab(showLog,exact) {
+  $('#records').hidden=!showLog;
+  $('#dashboard').hidden=showLog;
+  $(showLog?'#overview':'#log').removeAttribute('aria-current');
+  $(showLog?'#log':'#overview').setAttribute('aria-current','page');
+  if (showLog) {
+    exactAccount=exact;
+    page=0;
+    drawLog();
+    $('#search').focus({preventScroll:true});
+    $('#records').scrollIntoView({block:'nearest'});
+  }
+}
+function drawLog() {
+  const query=$('#search').value.toLowerCase();
+  const status=$('#result').value;
+  const matches=events.filter(e=>(exactAccount!==undefined?e.user===exactAccount:e.user.toLowerCase().includes(query)) &&
+    (status==='all'||status===e.result));
+  const first=page*perPage;
+  const shown=matches.slice(first,first+perPage);
+  $('#rows').innerHTML=shown.map(e=>`<button class="record"><time>${stamp(e.time)}</time><span class="account">${safe(e.user)}</span>
+    <span><b class="${e.result}"></b>${e.result==='failure'?'Failed':'Success'}</span>${icon('arrow',14)}</button>`).join('')||
+    '<p class="empty">No matching events.</p>';
+  all('.record').forEach((el,i)=>el.onclick=()=>{
+    const event=shown[i];
+    const index=events.indexOf(event);
+    const item=entries.find(e=>e.indices.includes(index));
+    switchTab(false);
+    select(event.user,item);
+    if (!item && entries.some(e=>e.alert.user===event.user)) {
+      $('#detail p').textContent='This event is outside the alert evidence. Showing the full account history.';
+    }
+  });
+  $('#range').textContent=matches.length?`${first+1}–${first+shown.length} of ${matches.length} events`:'0 events';
+  $('#previous').disabled=page===0;
+  $('#next').disabled=first+shown.length>=matches.length;
+}
+$('#previous').onclick=()=>{page--;drawLog()};
+$('#next').onclick=()=>{page++;drawLog()};
+$('#search').oninput=()=>{exactAccount=undefined;page=0;drawLog()};
+$('#result').onchange=()=>{page=0;drawLog()};
+$('#overview').onclick=()=>switchTab(false);
+$('#log').onclick=()=>switchTab(true);
+$('#failures').onchange=$('#minutes').onchange=updateRule;
+$('#filter').onchange=drawQueue;
+$('#reset').onclick=()=>{
+  $('#failures').value=data.limit;
+  $('#minutes').value=data.minutes;
+  updateRule();
+};
+$('#export').onclick=()=>{
+  const report={events:events.length,accounts:accounts.size,alerts:entries.map(e=>e.alert),rule:rule()};
+  const notes=[];
+  for (const [key,{done,note}] of reviews) {
+    if (!done&&!note) continue;
+    const [failures,minutes,index]=key.split('/').map(Number);
+    const {time,user}=events[index];
+    notes.push({user,opened:time,rule:{failures,minutes},opening_event:index+1,reviewed:done,note});
+  }
+  if (notes.length) report.reviews=notes;
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
+  link.download='alerts.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+};
+$('#help').onclick=()=>$('#guide').showModal();
+all('[data-close]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
+$('#demo').onclick=()=>{
+  if (!reviews.size || confirm('Load the demo and clear all current reviews?')) setDataset(data.events);
+};
+$('#import').onclick=()=>{
+  $('#file').value='';
+  $('#error').textContent='';
+  $('#upload').showModal();
+};
+$('#load').onclick=async()=>{
+  const file=$('#file').files[0];
+  const modal=$('#upload');
+  try {
+    if (!file) throw new Error('Choose a CSV file.');
+    if (file.size>2000000) throw new Error('Choose a file smaller than 2 MB.');
+    $('#load').disabled=true;
+    const bytes=await file.arrayBuffer();
+    if (!modal.open || file!==$('#file').files[0]) return;
+    const rows=parseCSV(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+    setDataset(rows,file.name);
+    modal.close();
+  } catch (error) {
+    $('#error').textContent=error.message;
+  } finally {
+    $('#load').disabled=false;
+  }
+};
+setDataset(data.events);
+
+</script>
+</body>
+</html>

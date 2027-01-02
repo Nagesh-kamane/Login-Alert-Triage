@@ -18,5 +18,7 @@ Path("login_triage/alerts.json").write_text(
     json.dumps(summary, indent=2) + "\n", encoding="utf8"
 )
 html = Path("template.html").read_text(encoding="utf8")
+for marker, source in [("/*CSS*/", "style.css"), ("/*ENGINE*/", "engine.js"), ("/*APP*/", "app.js")]:
+    html = html.replace(marker, Path(source).read_text(encoding="utf8"))
 html = html.replace("/*DATA*/null", json.dumps(data).replace("<", r"\u003c"))
 Path("index.html").write_text(html, encoding="utf8")
