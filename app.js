@@ -243,7 +243,7 @@ $('#reset').onclick=()=>{
   $('#minutes').value=data.minutes;
   updateRule();
 };
-$('#export').onclick=()=>{
+function buildReport() {
   const report={events:events.length,accounts:accounts.size,alerts:entries.map(e=>e.alert),rule:rule()};
   const notes=[];
   for (const [key,{done,note}] of reviews) {
@@ -253,10 +253,17 @@ $('#export').onclick=()=>{
     notes.push({user,opened:time,rule:{failures,minutes},opening_event:index+1,reviewed:done,note});
   }
   if (notes.length) report.reviews=notes;
+  return report;
+}
+$('#export').onclick=()=>{
+  const report=buildReport();
   const link=document.createElement('a');
   link.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
   link.download='alerts.json';
+  link.hidden=true;
+  document.body.appendChild(link);
   link.click();
+  link.remove();
   setTimeout(()=>URL.revokeObjectURL(link.href),10000);
 };
 $('#help').onclick=()=>$('#guide').showModal();

@@ -24,7 +24,9 @@ def compare(page, source):
             page.select_option("#failures", str(limit))
             expected = analyze(read_events(source), limit, timedelta(minutes=minutes))
             expected["rule"] = dict(failures=limit, minutes=minutes)
-            assert export(page) == expected, (source.name, limit, minutes)
+            assert page.evaluate("buildReport()") == expected, (source.name, limit, minutes)
+            if limit == 3 and minutes == 5:
+                assert export(page) == expected
     page.click("#reset")
     print(source.name, "matched Python on all 16 rules")
 
@@ -102,6 +104,7 @@ def check():
         errors = []
         requests = []
         page.on("pageerror", lambda err: errors.append(str(err)))
+        page.on("console", lambda msg: print(msg.text) if msg.type == "error" else None)
         page.on("request", lambda req: requests.append(req.url) if req.url.startswith("http") else None)
         page.set_default_timeout(6000)
         page.goto(Path("index.html").resolve().as_uri())
